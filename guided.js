@@ -1,0 +1,30 @@
+const guideOptions={
+ values:['Gia đình và người thân','Sức khỏe và sự bình an','Tự do và sự độc lập','Học hỏi và phát triển','Sự ổn định','Đóng góp cho cộng đồng'],
+ strengths:['Giao tiếp và kết nối','Lắng nghe và thấu hiểu','Phân tích và giải quyết vấn đề','Sáng tạo ý tưởng','Tổ chức và lập kế hoạch','Kiên trì thực hiện'],
+ habits:['Hay trì hoãn','Lo lắng quá nhiều','Khó từ chối người khác','Thiếu thời gian cho bản thân','Dễ nản khi gặp khó khăn','Chưa rõ điều gì cản trở'],
+ relationships:['Được lắng nghe và tôn trọng','Thời gian bên nhau','Sự tin cậy và trung thực','Không gian riêng','Hỗ trợ nhau khi khó khăn','Muốn tìm hiểu thêm'],
+ finance:['Muốn theo dõi chi tiêu','Muốn xây dựng quỹ dự phòng','Muốn giảm nợ','Muốn tăng thu nhập','Muốn tiết kiệm cho mục tiêu','Muốn tìm hiểu thêm'],
+ career:['Phát triển trong công việc hiện tại','Học kỹ năng mới','Chuyển hướng nghề nghiệp','Khởi nghiệp hoặc làm tự do','Tìm công việc cân bằng hơn','Đang tìm hiểu'],
+ milestones:['Học tập hoặc tốt nghiệp','Bắt đầu hoặc đổi công việc','Thay đổi nơi sống','Gia đình và quan hệ','Một giai đoạn khó khăn','Một thành tựu đáng nhớ'],
+ future:['Sức khỏe và cuộc sống cân bằng','Sự nghiệp có ý nghĩa','Tài chính ổn định hơn','Gia đình và mối quan hệ','Học tập và trải nghiệm mới','Đóng góp cho cộng đồng']};
+const guidedStore='trithuclab-guided-v1';let savedGuide={};try{savedGuide=JSON.parse(localStorage.getItem(guidedStore)||'{}')}catch{}
+const introduction=document.createElement('section');introduction.className='card guide-intro';introduction.innerHTML='<h3>Trước khi bắt đầu</h3><p>Chọn điều phù hợp để các câu hỏi gợi ý sát với mục tiêu của bạn.</p><label>Bạn muốn tập trung vào điều gì? <select id="guide-goal"><option value="">Chọn mục tiêu</option><option>Sự nghiệp</option><option>Tài chính</option><option>Tình cảm</option><option>Hiểu bản thân</option><option>Khác</option></select></label><label>Giai đoạn hiện tại của bạn là gì? <select id="guide-stage"><option value="">Chọn giai đoạn</option><option>Đang học tập</option><option>Đang đi làm</option><option>Đang thay đổi hướng đi</option><option>Đã nghỉ hưu</option><option>Khác</option></select></label><label>Khác (nếu muốn chia sẻ)<input id="guide-other" placeholder="Viết thêm nếu phù hợp"></label>';
+container.before(introduction);
+const guideFields=['guide-goal','guide-stage','guide-other'];guideFields.forEach(id=>{const field=document.getElementById(id);field.value=savedGuide[id]||'';field.addEventListener('input',saveGuided)});
+for(const [id,choices] of Object.entries(guideOptions)){
+ const textarea=form.elements[id],card=textarea.closest('.card'),label=textarea.closest('label'),list=document.createElement('div');list.className='choice-list';
+ const heading=document.createElement('p');heading.className='choice-title';heading.textContent='Chọn những điều phù hợp (có thể chọn nhiều)';list.append(heading);
+ choices.forEach((choice,index)=>{const row=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=choice;box.dataset.topic=id;box.checked=Array.isArray(savedGuide[id])&&savedGuide[id].includes(choice);row.append(box,document.createTextNode(choice));list.append(row);box.addEventListener('change',saveGuided)});
+ label.firstChild.textContent='Khác hoặc chia sẻ thêm';textarea.placeholder='Viết thêm điều phù hợp với bạn...';
+ if(savedGuide.notes&&typeof savedGuide.notes[id]==='string')textarea.value=savedGuide.notes[id];
+ textarea.addEventListener('input',saveGuided);label.before(list);
+}
+function saveGuided(){try{const data={notes:{}};for(const id of guideFields)data[id]=document.getElementById(id).value;for(const id of Object.keys(guideOptions)){data[id]=[...document.querySelectorAll(`input[data-topic="${id}"]:checked`)].map(e=>e.value);data.notes[id]=form.elements[id].value}localStorage.setItem(guidedStore,JSON.stringify(data))}catch{}}
+form.addEventListener('formdata',event=>{for(const id of Object.keys(guideOptions)){const selected=[...document.querySelectorAll(`input[data-topic="${id}"]:checked`)].map(e=>e.value),other=form.elements[id].value.trim();event.formData.set(id,[selected.length?'Đã chọn: '+selected.join('; '):'',other?'Chia sẻ thêm: '+other:''].filter(Boolean).join('\n'))}const goal=document.getElementById('guide-goal').value,stage=document.getElementById('guide-stage').value,other=document.getElementById('guide-other').value.trim();const context=[goal&&'Mục tiêu: '+goal,stage&&'Giai đoạn: '+stage,other&&'Thông tin khác: '+other].filter(Boolean).join('; ');if(context)event.formData.set('context',context)});
+numberForm.addEventListener('submit',()=>{if(!form.elements.birth.value&&numberForm.elements.actualBirth.value){form.elements.birth.value=numberForm.elements.actualBirth.value;form.dispatchEvent(new Event('input'))}});
+tuviForm.addEventListener('submit',()=>{if(!form.elements.place.value&&tuviForm.elements.place.value){form.elements.place.value=tuviForm.elements.place.value;form.dispatchEvent(new Event('input'))}});
+const focusMap={'Sự nghiệp':'career','Tài chính':'finance','Tình cảm':'relationships','Hiểu bản thân':'values'};
+function highlightFocus(){document.querySelectorAll('#questions .card').forEach(c=>c.classList.remove('focus-card'));const id=focusMap[document.getElementById('guide-goal').value];if(id)form.elements[id].closest('.card').classList.add('focus-card')}
+document.getElementById('guide-goal').addEventListener('change',highlightFocus);highlightFocus();
+document.querySelector('#clear').onclick=()=>{if(confirm('Xóa câu trả lời tự khám phá và các lựa chọn trên thiết bị này?')){form.reset();localStorage.removeItem(key);localStorage.removeItem(guidedStore);document.querySelector('#report').hidden=true;highlightFocus()}};
+form.addEventListener('submit',()=>{const value=new FormData(form).get('context');if(value){const block=document.createElement('div');block.className='result';const heading=document.createElement('h3');heading.textContent='Mục tiêu và giai đoạn hiện tại';const text=document.createElement('p');text.textContent=value;block.append(heading,text);document.querySelector('#report-content').prepend(block)}});
